@@ -1,6 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>英語スピーキング判定</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;background:linear-gradient(180deg,#e8f6fd,#fffdf0);color:#223}
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>⏰ スマート予定</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;background:linear-gradient(180deg,#e8f6fd,#fffdf0);color:#223}
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:4px solid #ffe066;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:clamp(16px,4.6vw,20px);margin:0;white-space:nowrap}.chip{background:#eef7fc;border-radius:999px;padding:5px 10px;font-size:12px;white-space:nowrap}
 main{max-width:480px;margin:auto;padding:12px 12px 92px}.card{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(70,150,190,.14);padding:16px;margin:12px 0}
@@ -16,21 +15,31 @@ nav button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
 canvas{width:100%;background:#f7fcfe;border-radius:14px}
 .row{display:flex;gap:8px}.row>*{flex:1}.pill{display:inline-block;background:#eef7fc;border-radius:999px;padding:4px 10px;margin:2px;font-size:13px}
 ul{padding-left:18px}video{width:100%;border-radius:14px;background:#000}
-.guide{background:#fff8d6}.seg{display:flex;gap:6px}.seg button{flex:1;background:#eef7fc;box-shadow:none}.seg button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
+.guide{background:#fff8d6}.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;background:#eef7fc;box-shadow:none;white-space:nowrap}.seg button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef4f8}.item:last-child{border-bottom:0}
+.item .grow{flex:1;min-width:0}.done{text-decoration:line-through;color:#999}
+.check{width:30px;height:30px;flex:0 0 30px;border-radius:50%;padding:0;font-size:16px}
+.chatlog{max-height:46vh;overflow:auto}.bubble{max-width:85%;padding:10px 12px;border-radius:16px;margin:6px 0;line-height:1.5}
+.bubble.ai{background:#eef7fc;border-bottom-left-radius:4px}.bubble.me{background:#fff3b0;margin-left:auto;border-bottom-right-radius:4px}
+.bar{height:12px;background:#eef7fc;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#7fd1f0)}
 </style></head>
-<body data-ls="speakEnglish"><header><h1>英語スピーキング判定</h1><span class="chip">音声判定</span></header>
+<body data-ls="smartPlanApp"><header><h1>⏰ スマート予定</h1><span class="chip">通知</span></header>
 <main>
+
 <section class="page on" id="page-home">
- <div class="card guide"><b>英語スピーキング判定</b><p>単語を見て声に出して言ってみよう。音声認識で発音をチェックするよ。</p></div>
- <div class="card"><h2>今日の単語</h2><div class="big" id="word">apple</div>
- <p class="muted" id="meaning">意味：りんご</p>
- <div class="row"><button onclick="speakWord()">🔊 お手本</button><button class="yellow" onclick="checkSpeak()">🎤 言ってみる</button></div>
- <p id="speakResult" class="muted">マイク許可が必要です。対応ブラウザはChrome等。</p>
- <div class="row"><button class="ghost" onclick="nextWord()">次の単語</button><button class="ghost" onclick="toggleMeaning()">意味を見る/隠す</button></div>
- <p class="muted" id="score"></p></div>
-</section><section class="page" id="page-sub"><div class="card"><h2>単語リスト</h2><ul id="wordList"></ul>
-<h3>単語を追加</h3><input id="newWord" placeholder="英単語"><input id="newMean" placeholder="意味">
-<button class="yellow wide" onclick="addWord()">追加</button></div></section>
+ <div class="card guide"><b>スマート予定</b><p>予定を入れるとカウントダウン表示。時間が来たら通知と音でお知らせ（このページを開いてる間）。</p></div>
+ <div class="card"><h2>次の予定まで</h2><div class="big" id="nextCount">—</div><p class="muted" id="nextName">予定を入れてね。</p>
+ <button class="ghost wide" onclick="askNotify()">🔔 通知を許可する</button><p class="muted" id="notifyMsg"></p></div>
+ <div class="card"><h2>予定を追加</h2>
+ <input id="evName" placeholder="予定名（例：野球の練習）">
+ <div class="row"><input id="evDate" type="date"><input id="evTime" type="time"></div>
+ <label>何分前に知らせる？<select id="evBefore"><option value="0">時間ちょうど</option><option value="5">5分前</option><option value="10" selected>10分前</option><option value="30">30分前</option><option value="60">1時間前</option></select></label>
+ <div class="seg"><button id="rep0" class="on" onclick="setRepeat(0)">1回だけ</button><button id="rep1" onclick="setRepeat(1)">毎日</button><button id="rep2" onclick="setRepeat(2)">毎週</button></div>
+ <button class="yellow wide" style="margin-top:10px" onclick="addEvent()">予定を追加</button></div>
+</section>
+<section class="page" id="page-sub"><div class="card"><h2>予定一覧</h2><div id="evList"></div></div></section>
+
+
 <section class="page" id="page-account">
  <div class="card guide"><b>アカウント</b><p>記録を残すにはアカウントを作ってね。認証コードがメールに届くよ。</p><p class="muted" id="accountState"></p></div>
  <div class="card"><h2>ログイン・会員登録</h2>
@@ -55,10 +64,11 @@ ul{padding-left:18px}video{width:100%;border-radius:14px;background:#000}
   <img id="filePreview" style="display:none;width:100%;border-radius:14px" alt="プレビュー">
   <p class="muted" id="fileMsg"></p>
  </div>
-</section></main>
+</section>
+</main>
 <nav>
 <button data-page="home" class="on" onclick="showPage('home')">ホーム</button>
-<button data-page="sub" onclick="showPage('sub')">単語</button>
+<button data-page="sub" onclick="showPage('sub')">予定一覧</button>
 <button data-page="account" onclick="showPage('account')">アカウント</button>
 <button onclick="location.href='https://shamir200612-netizen.github.io/kansha-portal/'">ポータル</button>
 </nav>
@@ -67,7 +77,8 @@ const $=id=>document.getElementById(id);
 const GAS_URL='https://script.google.com/macros/s/AKfycbxLj77EG5YHf1d--ONsfyz1t_ZEkiFQta4HvF76bQGggmYNqjTXGD7SYGVJylhsjMH7IQ/exec';
 async function gasPost(d){const u=GAS_URL+'?'+new URLSearchParams(d);const r=await fetch(u);return r.json();}
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+name));
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));window.scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));window.scrollTo(0,0);
+if(window.onPage)onPage(name);}
 async function sha256(s){if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
 return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'fallback-'+h;}
@@ -124,36 +135,67 @@ function handleFile(input){
  const okTypes=['image/png','image/jpeg','image/webp','application/pdf'];
  if(!okTypes.includes(f.type)){$('fileMsg').textContent='画像（PNG/JPEG/WebP）かPDFだけ送れます。';return;}
  if(f.size>2*1024*1024){$('fileMsg').textContent='2MBまでです。';return;}
- const r=new FileReader();r.onload=()=>{localStorage.setItem(LSKEY+'File',r.result);
+ const r=new FileReader();r.onload=()=>{try{localStorage.setItem(LSKEY+'File',r.result);}catch(e){}
  $('fileMsg').textContent='安全に保存しました（外部送信なし・端末内だけ）：'+f.name;
  if(f.type.startsWith('image/')){$('filePreview').src=r.result;$('filePreview').style.display='block';}};
  r.readAsDataURL(f);
 }
 renderAccount();
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 
-const DEFAULT_WORDS=[['apple','りんご'],['school','学校'],['friend','友達'],['baseball','野球'],['morning','朝'],['library','図書館'],['weather','天気'],['music','音楽'],['picture','写真・絵'],['computer','コンピュータ']];
-function words(){return JSON.parse(localStorage.getItem('speakWords')||JSON.stringify(DEFAULT_WORDS));}
-let idx=0,showMean=true,okCount=0,tryCount=0;
-function renderWord(){const w=words()[idx%words().length];$('word').textContent=w[0];
- $('meaning').textContent=showMean?'意味：'+w[1]:'意味：？？？';
- $('score').textContent='判定 '+tryCount+'回 ／ 正解 '+okCount+'回';
- $('wordList').innerHTML=words().map((x,i)=>'<li>'+x[0]+' — '+x[1]+' <button class="ghost" onclick="delWord('+i+')">削除</button></li>').join('');}
-function nextWord(){idx++;renderWord();$('speakResult').textContent='言ってみよう。';}
-function toggleMeaning(){showMean=!showMean;renderWord();}
-function speakWord(){const u=new SpeechSynthesisUtterance(words()[idx%words().length][0]);u.lang='en-US';speechSynthesis.speak(u);}
-function checkSpeak(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){$('speakResult').textContent='このブラウザは音声認識に未対応です。Chromeで開いてみてね。';return;}
- const target=words()[idx%words().length][0].toLowerCase();
- const rec=new SR();rec.lang='en-US';$('speakResult').textContent='聞いてるよ…「'+target+'」と言ってね';
- rec.onresult=e=>{const heard=e.results[0][0].transcript.toLowerCase().trim();tryCount++;
-  if(heard.includes(target)){okCount++;$('speakResult').innerHTML='<span class="ok">正解！「'+heard+'」と聞こえたよ。</span>';}
-  else{$('speakResult').innerHTML='<span class="err">「'+heard+'」と聞こえたよ。お手本を聞いてもう一回。</span>';}
-  renderWord();};
- rec.onerror=()=>{$('speakResult').textContent='聞き取れなかった。マイク許可を確認してね。';};rec.start();}
-function addWord(){const w=$('newWord').value.trim(),m=$('newMean').value.trim();if(!w||!m)return alert('両方入れてね');
- const a=words();a.push([w,m]);localStorage.setItem('speakWords',JSON.stringify(a));$('newWord').value='';$('newMean').value='';renderWord();}
-function delWord(i){const a=words();a.splice(i,1);localStorage.setItem('speakWords',JSON.stringify(a));renderWord();}
-renderWord();
+let repeat=0;
+function setRepeat(r){repeat=r;['rep0','rep1','rep2'].forEach((id,i)=>$(id).classList.toggle('on',i===r));}
+function events(){return JSON.parse(localStorage.getItem('smartPlan')||'[]');}
+function saveEvents(v){localStorage.setItem('smartPlan',JSON.stringify(v));renderEvents();}
+function nextTime(ev,now){
+ let t=new Date(ev.date+'T'+ev.time).getTime();
+ if(ev.repeat===0)return t;
+ const step=ev.repeat===1?86400000:604800000;
+ while(t<now)t+=step;
+ return t;
+}
+function addEvent(){const name=$('evName').value.trim(),date=$('evDate').value,time=$('evTime').value;
+ if(!name||!date||!time)return alert('予定名・日付・時間を全部入れてね');
+ const v=events();v.push({name,date,time,before:Number($('evBefore').value),repeat,notifiedFor:0});
+ saveEvents(v);$('evName').value='';showPage('sub');}
+function delEvent(i){const v=events();v.splice(i,1);saveEvents(v);}
+function fmtLeft(ms){if(ms<0)return '時間だよ！';
+ const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+ return d>0?d+'日 '+h+'時間':h>0?h+'時間 '+m+'分':m>0?m+'分 '+sec+'秒':sec+'秒';}
+function renderEvents(){const now=Date.now();const v=events();
+ const sorted=v.map((ev,i)=>({ev,i,t:nextTime(ev,now)})).sort((a,b)=>a.t-b.t);
+ const upcoming=sorted.find(x=>x.t>=now-60000);
+ if(upcoming){$('nextCount').textContent=fmtLeft(upcoming.t-now);
+  $('nextName').textContent=upcoming.ev.name+'（'+new Date(upcoming.t).toLocaleString()+'）';}
+ else{$('nextCount').textContent='—';$('nextName').textContent='これからの予定はないよ。';}
+ $('evList').innerHTML=sorted.length?sorted.map(x=>'<div class="item"><div class="grow"><b>'+esc(x.ev.name)+'</b>'
+  +'<br><span class="muted">'+new Date(x.t).toLocaleString()+(x.ev.repeat===1?'・毎日':x.ev.repeat===2?'・毎週':'')
+  +'・'+(x.ev.before?x.ev.before+'分前に通知':'時間ちょうどに通知')+'</span></div>'
+  +'<span class="pill">あと '+fmtLeft(x.t-now)+'</span><button class="ghost" onclick="delEvent('+x.i+')">✕</button></div>').join('')
+  :'<p class="muted">まだ予定がないよ。</p>';
+}
+function askNotify(){
+ if(!('Notification' in window)){$('notifyMsg').textContent='このブラウザは通知に未対応です。音と画面表示でお知らせします。';return;}
+ Notification.requestPermission().then(p=>{
+  $('notifyMsg').textContent=p==='granted'?'通知OK！時間が来たら知らせるよ。':'通知が許可されなかった。音と画面表示でお知らせするよ。';});
+}
+function beep(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ [880,880,1320].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();
+ o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ctx.destination);
+ o.start(ctx.currentTime+i*.25);o.stop(ctx.currentTime+i*.25+.2);});}catch(e){}}
+function checkNotify(){const now=Date.now();const v=events();let changed=false;
+ v.forEach(ev=>{const t=nextTime(ev,now);const fireAt=t-ev.before*60000;
+  if(now>=fireAt&&now<t+60000&&ev.notifiedFor!==t){
+   ev.notifiedFor=t;changed=true;beep();
+   const msg=ev.name+' '+(ev.before?'まであと'+ev.before+'分':'の時間だよ！');
+   if('Notification' in window&&Notification.permission==='granted')new Notification('スマート予定',{body:msg});
+   alert('🔔 '+msg);
+  }});
+ if(changed)localStorage.setItem('smartPlan',JSON.stringify(v));
+ renderEvents();
+}
+const today=new Date();$('evDate').value=today.toISOString().slice(0,10);
+renderEvents();setInterval(checkNotify,1000);
 
 </script></body></html>
